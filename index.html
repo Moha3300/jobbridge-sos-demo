@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JobBridge Safety Center – SOS (Prototype Match)</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --ink:#101828;
+      --muted:#667085;
+      --stroke:#eaecf0;
+
+      --purple:#4b2dbf;
+      --purple-2:#6b4dff;
+
+      --red:#d93025;
+      --orange:#ff7a59;
+      --peach:#ffb199;
+
+      --shadow: 0 10px 30px rgba(16,24,40,.08);
+      --shadow2: 0 18px 45px rgba(16,24,40,.10);
+    }
+
+    /* Page */
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display:flex;
+      justify-content:center;
+      padding:24px;
+    }
+
+    /* iPhone frame */
+    .frame{
+      width: 390px;
+      border-radius: 34px;
+      background: #0b0f1a;
+      padding: 12px;
+      box-shadow: 0 25px 80px rgba(0,0,0,.25);
+      position:relative;
+    }
+    .screen{
+      background: var(--bg);
+      border-radius: 26px;
+      overflow:hidden;
+      min-height: 820px;
+      position:relative;
+    }
+    .statusbar{
+      height: 44px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 0 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      background: var(--bg);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .notch{
+      position:absolute;
+      top: 10px;
+      left:50%;
+      transform:translateX(-50%);
+      width: 150px;
+      height: 30px;
+      background: rgba(0,0,0,.85);
+      border-radius: 0 0 18px 18px;
+      z-index:11;
+      pointer-events:none;
+    }
+    .home-indicator{
+      position:absolute;
+      left:50%;
+      bottom: 10px;
+      transform:translateX(-50%);
+      width: 140px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17,24,39,.25);
+      z-index:10;
+      pointer-events:none;
+    }
+
+    /* Layout inside screens */
+    .page{
+      padding: 14px 16px 88px;
+    }
+
+    .title{
+      font-size: 18px;
+      font-weight: 800;
+      text-align:center;
+      margin: 10px 0 2px;
+    }
+    .subtitle{
+      font-size: 12px;
+      color: var(--muted);
+      text-align:center;
+      margin: 0 0 14px;
+    }
+
+    /* Cards */
+    .card{
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .sosCard{
+      display:flex;
+      justify-content:center;
+      padding: 18px 14px;
+    }
+
+    /* SOS button */
+    .sosBtn{
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, var(--peach), var(--orange), #ff3b73);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-weight: 900;
+      letter-spacing:.5px;
+      box-shadow: 0 18px 55px rgba(255, 59, 115, .25);
+      user-select:none;
+      cursor:pointer;
+      position:relative;
+    }
+    .sosBtn .big{ font-size: 36px; line-height: 1; }
+    .sosBtn .small{ margin-top:8px; font-size: 11px; font-weight: 700; opacity:.9; }
+    .pulseRing{
+      position:absolute;
+      inset: -18px;
+      border-radius: 999px;
+      border: 10px solid rgba(255, 59, 115, .14);
+      display:none;
+      animation: pulse 1.15s infinite;
+    }
+    @keyframes pulse{
+      0%{ transform: scale(.96); opacity:.9; }
+      100%{ transform: scale(1.14); opacity:.1; }
+    }
+
+    /* Sections */
+    .sectionTitle{
+      font-weight: 800;
+      font-size: 13px;
+      margin: 14px 2px 8px;
+      color:#111827;
+    }
+
+    /* Hotline pills */
+    .pillRow{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .hotline{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background:#fff;
+      box-shadow: var(--shadow);
+    }
+    .hotlineLeft{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 0;
+    }
+    .iconDot{
+      width: 26px; height: 26px;
+      border-radius: 10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size: 14px;
+    }
+    .hotlineMeta{
+      min-width:0;
+    }
+    .hotlineName{
+      font-weight: 800;
+      font-size: 12px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .hotlineNum{
+      font-size: 11px;
+      color: var(--muted);
+      margin-top:2px;
+    }
+    .callBtn{
+      border:0;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-weight: 900;
+      font-size: 11px;
+      cursor:pointer;
+      background: rgba(75,45,191,.12);
+      color: var(--purple);
+    }
+
+    /* Contacts card */
+    .contactsCard{
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(75,45,191,.06), rgba(75,45,191,.02));
+      border: 1px solid rgba(75,45,191,.15);
+      padding: 14px;
+    }
+    .contactsHead{
+      font-weight: 900;
+      font-size: 13px;
+      text-align:center;
+      margin-bottom: 8px;
+    }
+    .contactsDesc{
+      font-size: 11px;
+      color: var(--muted);
+      text-align:center;
+      margin: 0 0 12px;
+    }
+    .primaryBtn{
+      width:100%;
+      border:0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 900;
+      cursor:pointer;
+      background: var(--purple);
+      color:#fff;
+      box-shadow: 0 10px 25px rgba(75,45,191,.20);
+    }
+
+    /* Guidelines list */
+    .guidelines{
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 8px 0 0;
+      padding-left: 14px;
+    }
+    .guidelines li{ margin: 6px 0; }
+
+    /* Bottom nav */
+    .nav{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height: 72px;
+      background: rgba(246,247,251,.92);
+      border-top: 1px solid var(--stroke);
+      display:flex;
+      align-items:center;
+      justify-content:space-around;
+      padding: 8px 14px 14px;
+      z-index:9;
+      backdrop-filter: blur(10px);
+    }
+    .navItem{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:4px;
+      font-size: 10px;
+      color: var(--muted);
+      min-width: 60px;
+    }
+    .navIcon{
+      width: 28px; height: 28px;
+      border-radius: 10px;
+      display:flex; align-items:center; justify-content:center;
+      color: var(--muted);
+      background: transparent;
+    }
+    .navItem.active{ color: var(--purple); }
+    .navItem.active .navIcon{ background: rgba(75,45,191,.12); color: var(--purple); }
+
+    /* CALLING screen (01/02/03) */
+    .callingWrap{
+      min-height: 690px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding: 12px 16px 88px;
+    }
+    .callingTitle{
+      margin-top: 12px;
+      font-weight: 900;
+      font-size: 18px;
+      color:#111827;
+      text-align:center;
+    }
+    .callingText{
+      margin: 6px 22px 12px;
+      text-align:center;
+      font-size: 11px;
+      color: var(--muted);
+      line-height:1.4;
+    }
+
+    .radar{
+      width: 290px;
+      height: 440px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .glow{
+      position:absolute;
+      width: 310px;
+      height: 310px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255,122,89,.45), rgba(255,177,153,.15), rgba(255,255,255,0));
+      filter: blur(0px);
+      top: 70px;
+    }
+    .ring1,.ring2,.ring3,.ring4{
+      position:absolute;
+      width: 260px; height: 260px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255,122,89,.25);
+      top: 95px;
+    }
+    .ring2{ width: 200px; height: 200px; top: 125px; opacity:.7;}
+    .ring3{ width: 140px; height: 140px; top: 155px; opacity:.55;}
+    .ring4{ width: 80px; height: 80px; top: 185px; opacity:.45;}
+
+    .centerDisc{
+      position:absolute;
+      width: 190px; height: 190px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, var(--peach), var(--orange), #ff3b73);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 18px 50px rgba(255,122,89,.25);
+      border: 12px solid rgba(255,255,255,.75);
+      top: 118px;
+    }
+    .countNum{
+      color:#fff;
+      font-weight: 950;
+      font-size: 40px;
+      letter-spacing: 1px;
+      text-shadow: 0 10px 25px rgba(0,0,0,.15);
+    }
+
+    .avatar{
+      width: 30px; height: 30px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid rgba(255,255,255,.9);
+      box-shadow: 0 10px 25px rgba(16,24,40,.12);
+      position:absolute;
+      display:flex; align-items:center; justify-content:center;
+      font-size: 12px;
+      color:#111827;
+    }
+    .a1{ top: 135px; left: 30px;}
+    .a2{ top: 120px; right: 38px;}
+    .a3{ top: 250px; right: 18px;}
+    .a4{ top: 320px; left: 55px;}
+    .a5{ top: 330px; right: 70px;}
+
+    .cancelWide{
+      margin-top: 18px;
+      width: 100%;
+      border:0;
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-weight: 950;
+      cursor:pointer;
+      background: rgba(217,48,37,.10);
+      color: var(--red);
+      border: 1px solid rgba(217,48,37,.18);
+    }
+
+    /* ACTIVATED screen */
+    .activated{
+      padding: 12px 16px 88px;
+      min-height: 690px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:center;
+    }
+    .sosIcon{
+      width: 62px; height: 62px;
+      border-radius: 18px;
+      background: #ffe7e7;
+      display:flex; align-items:center; justify-content:center;
+      border: 1px solid rgba(217,48,37,.20);
+      margin-top: 6px;
+    }
+    .sosIconInner{
+      width: 46px; height: 46px;
+      border-radius: 16px;
+      background: var(--red);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .activatedTitle{
+      font-weight: 950;
+      font-size: 18px;
+      margin: 4px 0 0;
+    }
+    .activatedSub{
+      margin:0;
+      font-size: 11px;
+      color: var(--muted);
+      text-align:center;
+      line-height: 1.35;
+    }
+    .bigPillBtn{
+      width:100%;
+      max-width: 340px;
+      background:#fff;
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 14px 14px;
+      cursor:pointer;
+      font-weight: 950;
+      color: var(--purple);
+    }
+    .helpText{
+      font-size: 11px;
+      color: var(--muted);
+      text-align:center;
+      line-height:1.35;
+      margin-top: 4px;
+    }
+    .cancelPurple{
+      width: 100%;
+      max-width: 340px;
+      background: var(--purple);
+      color:#fff;
+      border:0;
+      border-radius: 16px;
+      padding: 14px 14px;
+      font-weight: 950;
+      cursor:pointer;
+      box-shadow: 0 12px 30px rgba(75,45,191,.22);
+      margin-top: 6px;
+    }
+
+    /* FaceTime-style in-app call */
+    .callScreen{
+      position:absolute;
+      inset:0;
+      background: linear-gradient(180deg, #0b1b2b, #061324);
+      color:#fff;
+      display:none;
+      z-index:20;
+    }
+    .callTop{
+      padding: 18px 18px 0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      font-weight: 700;
+      font-size: 12px;
+      opacity:.9;
+    }
+    .callName{
+      padding: 14px 18px 0;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .callState{
+      padding: 2px 18px 0;
+      font-size: 13px;
+      color: rgba(255,255,255,.75);
+    }
+    .callVideo{
+      position:absolute;
+      inset: 120px 0 160px 0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    video#callPreview{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background:#000;
+    }
+    .callControls{
+      position:absolute;
+      left:0; right:0; bottom: 0;
+      padding: 14px 16px 26px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      align-items:center;
+    }
+    .controlRow{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .cbtn{
+      width: 58px; height: 58px;
+      border-radius: 999px;
+      border:0;
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(255,255,255,.12);
+      color:#fff;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(0,0,0,.18);
+    }
+    .cbtn.small{
+      width: 92px; height: 32px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255,255,255,.10);
+      color: rgba(255,255,255,.9);
+    }
+    .cbtn.end{
+      background: #ff3b30;
+      width: 58px; height: 58px;
+    }
+    .cbtn.active{
+      background: rgba(255,255,255,.24);
+    }
+
+    /* hidden helper */
+    .hide{ display:none !important; }
+  </style>
+</head>
+<body>
+
+<div class="frame">
+  <div class="notch"></div>
+  <div class="screen">
+
+    <div class="statusbar">
+      <div id="timeTxt">9:41</div>
+      <div>📶 ▮▮▮  🔋</div>
+    </div>
+
+    <!-- SAFETY CENTER -->
+    <div id="viewSafety" class="page">
+      <div class="title">Safety Center</div>
+      <div class="subtitle">Emergency assistance & resources</div>
+
+      <div class="card sosCard">
+        <div class="sosBtn" id="sosBtn">
+          <div class="pulseRing" id="pulseRing"></div>
+          <div class="big">SOS</div>
+          <div class="small">Press 3 seconds</div>
+        </div>
+      </div>
+
+      <div class="sectionTitle">Emergency Hotlines</div>
+      <div class="pillRow">
+        <div class="hotline">
+          <div class="hotlineLeft">
+            <div class="iconDot" style="background:rgba(59,130,246,.12);color:#2563eb;">🛡️</div>
+            <div class="hotlineMeta">
+              <div class="hotlineName">JobBridge Safety</div>
+              <div class="hotlineNum">+60 123456789</div>
+            </div>
+          </div>
+          <button class="callBtn" id="callJobBridge">CALL</button>
+        </div>
+
+        <div class="hotline">
+          <div class="hotlineLeft">
+            <div class="iconDot" style="background:rgba(249,115,22,.12);color:#f97316;">☎️</div>
+            <div class="hotlineMeta">
+              <div class="hotlineName">Emergency Services</div>
+              <div class="hotlineNum">999</div>
+            </div>
+          </div>
+          <button class="callBtn" id="callEmergency">CALL</button>
+        </div>
+      </div>
+
+      <div class="sectionTitle">Emergency Contacts</div>
+      <div class="contactsCard">
+        <div class="contactsHead">Emergency Contacts</div>
+        <div class="contactsDesc">Add up to 3 people who will be notified in emergencies</div>
+        <button class="primaryBtn" id="manageContacts">MANAGE CONTACTS</button>
+      </div>
+
+      <div class="sectionTitle">Safety Guidelines</div>
+      <ul class="guidelines">
+        <li>Always verify job details before starting work</li>
+        <li>Meet in public places when possible</li>
+        <li>Trust your instincts — decline if something feels wrong</li>
+        <li>Never share personal financial information</li>
+        <li>Report suspicious behavior immediately</li>
+      </ul>
+
+      <div class="card" style="margin-top:12px;">
+        <div style="font-weight:900;font-size:12px;margin-bottom:6px;">Demo status</div>
+        <div id="statusBox" style="font-size:12px;color:var(--muted);line-height:1.35;">
+          Tip: Hold SOS for 3 seconds. Camera permission will be requested for the FaceTime-style call screen.
+        </div>
+      </div>
+    </div>
+
+    <!-- CALLING (01/02/03) -->
+    <div id="viewCalling" class="callingWrap hide">
+      <div class="callingTitle">Calling emergency…</div>
+      <div class="callingText">
+        Please stand by, we are currently requesting for help. Your emergency contacts and nearby rescue services would see your call for help.
+      </div>
+
+      <div class="radar">
+        <div class="glow"></div>
+        <div class="ring1"></div><div class="ring2"></div><div class="ring3"></div><div class="ring4"></div>
+
+        <div class="avatar a1">A</div>
+        <div class="avatar a2">S</div>
+        <div class="avatar a3">D</div>
+        <div class="avatar a4">J</div>
+        <div class="avatar a5">E</div>
+
+        <div class="centerDisc">
+          <div class="countNum" id="countNum">01</div>
+        </div>
+      </div>
+
+      <button class="cancelWide" id="cancelSending">Cancel</button>
+    </div>
+
+    <!-- ACTIVATED -->
+    <div id="viewActivated" class="activated hide">
+      <div class="sosIcon">
+        <div class="sosIconInner">SOS</div>
+      </div>
+      <div class="activatedTitle">Safety Center</div>
+      <p class="activatedSub">SOS Activated<br/>Emergency alert sent to:</p>
+
+      <button class="bigPillBtn" id="btnContacts">Emergency contacts (3)</button>
+      <button class="bigPillBtn" id="btnSupport">JobBridge Support</button>
+      <button class="bigPillBtn" id="btnLocation">Location shared</button>
+
+      <div class="helpText">
+        Help is on the way. Stay safe and<br/>in a public place if possible.
+      </div>
+
+      <button class="cancelPurple" id="cancelAlert">CANCEL ALERT</button>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="nav">
+      <div class="navItem">
+        <div class="navIcon">🏠</div><div>Home</div>
+      </div>
+      <div class="navItem">
+        <div class="navIcon">📈</div><div>Analytics</div>
+      </div>
+      <div class="navItem active">
+        <div class="navIcon">🛡️</div><div>Safety</div>
+      </div>
+      <div class="navItem">
+        <div class="navIcon">👤</div><div>Profile</div>
+      </div>
+    </div>
+
+    <div class="home-indicator"></div>
+
+    <!-- FaceTime-style in-app call overlay -->
+    <div id="callOverlay" class="callScreen">
+      <div class="callTop">
+        <div>FaceTime</div>
+        <div id="callClock">9:41</div>
+      </div>
+      <div class="callName" id="callName">JobBridge Safety</div>
+      <div class="callState" id="callState">connecting…</div>
+
+      <div class="callVideo">
+        <video id="callPreview" autoplay playsinline muted></video>
+      </div>
+
+      <div class="callControls">
+        <div class="controlRow">
+          <button class="cbtn" id="btnEffects" title="effects">✨</button>
+          <button class="cbtn" id="btnMute" title="mute">🎙️</button>
+          <button class="cbtn" id="btnFlip" title="flip camera">🔄</button>
+          <button class="cbtn end" id="btnEnd" title="end">✖</button>
+        </div>
+        <div class="controlRow">
+          <button class="cbtn small" id="btnCameraToggle">Camera On</button>
+          <button class="cbtn small" id="btnSpeaker">Speaker</button>
+          <button class="cbtn small" id="btnRecord">Record</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alarm sound -->
+    <audio id="alarm" preload="auto" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+
+  </div>
+</div>
+
+<script>
+  // ===== Time =====
+  const timeTxt = document.getElementById("timeTxt");
+  const callClock = document.getElementById("callClock");
+  function tick(){
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    const t = `${hh}:${mm}`;
+    timeTxt.textContent = t;
+    callClock.textContent = t;
+  }
+  tick(); setInterval(tick, 10000);
+
+  // ===== Views =====
+  const viewSafety = document.getElementById("viewSafety");
+  const viewCalling = document.getElementById("viewCalling");
+  const viewActivated = document.getElementById("viewActivated");
+  const statusBox = document.getElementById("statusBox");
+
+  function showView(which){
+    viewSafety.classList.add("hide");
+    viewCalling.classList.add("hide");
+    viewActivated.classList.add("hide");
+    which.classList.remove("hide");
+  }
+
+  // ===== SOS press-and-hold =====
+  const sosBtn = document.getElementById("sosBtn");
+  const pulseRing = document.getElementById("pulseRing");
+  const countNumEl = document.getElementById("countNum");
+
+  let holdTimer = null;
+  let countTimer = null;
+  let count = 1;
+
+  // ===== Call overlay & media =====
+  const callOverlay = document.getElementById("callOverlay");
+  const callName = document.getElementById("callName");
+  const callState = document.getElementById("callState");
+  const callPreview = document.getElementById("callPreview");
+  const alarm = document.getElementById("alarm");
+
+  let stream = null;
+  let recorder = null;
+  let chunks = [];
+  let recordedBlob = null;
+  let facingMode = "user";
+  let micMuted = false;
+  let cameraOn = true;
+
+  async function getStream(){
+    // request camera+mic
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode },
+      audio: true
+    });
+    callPreview.srcObject = stream;
+    return stream;
+  }
+
+  function stopStream(){
+    if(stream){
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+    callPreview.srcObject = null;
+  }
+
+  function playAlarmLoop(){
+    // lightweight loop (class demo)
+    let loops = 0;
+    const play = async () => {
+      try { alarm.currentTime = 0; await alarm.play(); } catch {}
+    };
+    play();
+    const id = setInterval(async ()=>{
+      loops++;
+      await play();
+      if(loops >= 8) clearInterval(id); // avoid endless noise
+    }, 1000);
+    return id;
+  }
+
+  function openCallOverlay(name){
+    callName.textContent = name;
+    callState.textContent = "connecting…";
+    callOverlay.style.display = "block";
+  }
+
+  function closeCallOverlay(){
+    callOverlay.style.display = "none";
+  }
+
+  async function startPrototypeCall(name){
+    openCallOverlay(name);
+
+    statusBox.textContent = "Requesting camera/microphone permission…";
+    try{
+      await getStream();
+      callState.textContent = "connected";
+      statusBox.textContent = "Camera opened. SOS countdown running…";
+    }catch(e){
+      statusBox.textContent = "Camera/Mic blocked. In Chrome: 🔒 → Site settings → Allow camera + microphone → refresh.";
+      callState.textContent = "permission denied";
+    }
+  }
+
+  // ===== Recording (Criterion 9) =====
+  function startRecording(){
+    if(!stream){
+      statusBox.textContent = "Cannot record: no camera stream. Allow camera/mic first.";
+      return;
+    }
+    if(recorder && recorder.state !== "inactive") return;
+
+    chunks = [];
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+      ? "video/webm;codecs=vp9,opus"
+      : "video/webm;codecs=vp8,opus";
+
+    recorder = new MediaRecorder(stream, { mimeType });
+    recorder.ondataavailable = (e)=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = ()=>{
+      recordedBlob = new Blob(chunks, { type:"video/webm" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(recordedBlob);
+      a.download = `jobbridge_sos_evidence_${Date.now()}.webm`;
+      a.click();
+      statusBox.textContent = "Evidence saved (downloaded).";
+    };
+    recorder.start();
+    statusBox.textContent = "Recording evidence… (click Record again to stop & download)";
+  }
+  function stopRecording(){
+    if(recorder && recorder.state !== "inactive") recorder.stop();
+  }
+
+  // ===== Geolocation (for 'Location shared') =====
+  async function shareLocation(){
+    return new Promise((resolve)=>{
+      if(!navigator.geolocation){
+        resolve(false); return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos)=>{
+          const {latitude, longitude} = pos.coords;
+          statusBox.textContent = `Location shared: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          resolve(true);
+        },
+        ()=>{
+          statusBox.textContent = "Location permission denied.";
+          resolve(false);
+        }
+      );
+    });
+  }
+
+  // ===== Countdown flow (01 → 02 → 03 → Activated) =====
+  function startCountdown(){
+    showView(viewCalling);
+    count = 1;
+    countNumEl.textContent = "01";
+
+    if(countTimer) clearInterval(countTimer);
+    countTimer = setInterval(async ()=>{
+      count++;
+      if(count <= 3){
+        countNumEl.textContent = String(count).padStart(2,'0');
+      }else{
+        clearInterval(countTimer);
+        showView(viewActivated);
+        statusBox.textContent = "SOS activated. Alerts sent. Use buttons to open support call or share location.";
+        await shareLocation();
+      }
+    }, 800);
+  }
+
+  function cancelAll(){
+    if(holdTimer) clearTimeout(holdTimer);
+    if(countTimer) clearInterval(countTimer);
+    pulseRing.style.display = "none";
+    closeCallOverlay();
+    stopRecording();
+    stopStream();
+    showView(viewSafety);
+    statusBox.textContent = "Canceled. Back to Safety Center.";
+  }
+
+  // Hold gesture
+  function beginHold(){
+    pulseRing.style.display = "block";
+    statusBox.textContent = "Holding SOS… keep pressing (3 seconds).";
+    holdTimer = setTimeout(async ()=>{
+      pulseRing.style.display = "none";
+      playAlarmLoop();
+      await startPrototypeCall("JobBridge Safety");
+      startCountdown();
+    }, 3000);
+  }
+  function endHold(){
+    if(holdTimer) clearTimeout(holdTimer);
+    holdTimer = null;
+    pulseRing.style.display = "none";
+    statusBox.textContent = "Hold cancelled (press and hold for full 3 seconds).";
+  }
+
+  sosBtn.addEventListener("pointerdown", (e)=>{ e.preventDefault(); beginHold(); });
+  sosBtn.addEventListener("pointerup", endHold);
+  sosBtn.addEventListener("pointerleave", endHold);
+
+  // Buttons
+  document.getElementById("cancelSending").addEventListener("click", cancelAll);
+  document.getElementById("cancelAlert").addEventListener("click", cancelAll);
+
+  // Hotline calls -> open FaceTime-style screen with camera (beta)
+  document.getElementById("callJobBridge").addEventListener("click", async ()=>{
+    await startPrototypeCall("JobBridge Safety");
+  });
+  document.getElementById("callEmergency").addEventListener("click", async ()=>{
+    await startPrototypeCall("Emergency service");
+  });
+
+  // Activated screen buttons
+  document.getElementById("btnContacts").addEventListener("click", ()=> {
+    statusBox.textContent = "Emergency contacts notified (mock).";
+  });
+  document.getElementById("btnSupport").addEventListener("click", async ()=> {
+    await startPrototypeCall("JobBridge Safety");
+  });
+  document.getElementById("btnLocation").addEventListener("click", async ()=> {
+    await shareLocation();
+  });
+
+  // FaceTime-style controls
+  const btnMute = document.getElementById("btnMute");
+  const btnFlip = document.getElementById("btnFlip");
+  const btnEnd  = document.getElementById("btnEnd");
+  const btnCameraToggle = document.getElementById("btnCameraToggle");
+  const btnSpeaker = document.getElementById("btnSpeaker");
+  const btnRecord = document.getElementById("btnRecord");
+
+  btnMute.addEventListener("click", ()=>{
+    if(!stream) return;
+    micMuted = !micMuted;
+    stream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+    btnMute.classList.toggle("active", micMuted);
+  });
+
+  btnCameraToggle.addEventListener("click", ()=>{
+    if(!stream) return;
+    cameraOn = !cameraOn;
+    stream.getVideoTracks().forEach(t => t.enabled = cameraOn);
+    btnCameraToggle.textContent = cameraOn ? "Camera On" : "Camera Off";
+    btnCameraToggle.classList.toggle("active", !cameraOn);
+  });
+
+  btnFlip.addEventListener("click", async ()=>{
+    facingMode = (facingMode === "user") ? "environment" : "user";
+    if(!stream) return;
+    stopStream();
+    try{
+      await getStream();
+    }catch(e){
+      statusBox.textContent = "Could not switch camera.";
+    }
+  });
+
+  btnSpeaker.addEventListener("click", ()=>{
+    // Web browsers don't allow true speaker routing like phones;
+    // we keep it as a UI toggle to match prototype.
+    btnSpeaker.classList.toggle("active");
+  });
+
+  btnRecord.addEventListener("click", ()=>{
+    if(recorder && recorder.state !== "inactive"){
+      stopRecording();
+    }else{
+      startRecording();
+    }
+    btnRecord.classList.toggle("active");
+  });
+
+  btnEnd.addEventListener("click", ()=>{
+    closeCallOverlay();
+    stopRecording();
+    stopStream();
+    statusBox.textContent = "Call ended.";
+  });
+
+</script>
+</body>
+</html>
